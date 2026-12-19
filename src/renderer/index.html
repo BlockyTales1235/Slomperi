@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' https://mc-heads.net data:; style-src 'self' 'unsafe-inline'; script-src 'self'" />
+  <title>Orla Client</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header class="titlebar">
+    <div class="brand-mini"><span class="logo-dot"></span>Orla Client</div>
+    <div class="win-controls">
+      <button data-win="min" title="מזער">&#x2013;</button>
+      <button data-win="max" title="הגדל">&#x25A2;</button>
+      <button data-win="close" class="close" title="סגור">&#x2715;</button>
+    </div>
+  </header>
+
+  <div class="layout">
+    <aside class="sidebar">
+      <div class="logo">
+        <div class="logo-mark">O</div>
+        <div>
+          <div class="logo-name">ORLA</div>
+          <div class="logo-sub">PvP CLIENT</div>
+        </div>
+      </div>
+      <nav>
+        <button class="nav active" data-page="home">🏠 בית</button>
+        <button class="nav" data-page="settings">⚙️ הגדרות</button>
+        <button class="nav" data-page="console">🖥️ קונסול</button>
+      </nav>
+      <div class="account" id="account">
+        <img id="avatar" class="avatar" alt="" />
+        <div class="account-info">
+          <div id="accountName" class="account-name">לא מחובר</div>
+          <button id="accountBtn" class="link-btn">התחבר עם Microsoft</button>
+        </div>
+      </div>
+    </aside>
+
+    <main>
+      <!-- HOME -->
+      <section class="page active" id="page-home">
+        <div class="hero">
+          <div class="hero-glow"></div>
+          <h1>ORLA <span>CLIENT</span></h1>
+          <p class="tagline">הלאנצר שבנוי לקרבות. מהיר, נקי, בלי לאגים.</p>
+          <div class="chips">
+            <span class="chip">⚡ דגלי JVM ל-PvP</span>
+            <span class="chip">☕ Java אוטומטי</span>
+            <span class="chip">🧵 תמיכה ב-Fabric</span>
+            <span class="chip">🔒 התחברות Microsoft רשמית</span>
+          </div>
+        </div>
+
+        <div class="launch-bar">
+          <div class="field">
+            <label>גרסה</label>
+            <select id="versionSelect"></select>
+          </div>
+          <label class="toggle">
+            <input type="checkbox" id="fabricToggle" />
+            <span class="slider"></span>
+            <span class="toggle-label">Fabric</span>
+          </label>
+          <div class="progress-wrap">
+            <div id="progressText" class="progress-text">מוכן לשחק</div>
+            <div class="progress"><div id="progressBar" class="progress-fill"></div></div>
+          </div>
+          <button id="playBtn" class="play">שחק</button>
+        </div>
+      </section>
+
+      <!-- SETTINGS -->
+      <section class="page" id="page-settings">
+        <h2>הגדרות</h2>
+        <div class="card">
+          <h3>זיכרון (RAM)</h3>
+          <div class="row">
+            <label>מקסימום: <b id="ramMaxVal"></b></label>
+            <input type="range" id="ramMax" min="1024" max="16384" step="512" />
+          </div>
+          <div class="row">
+            <label>מינימום: <b id="ramMinVal"></b></label>
+            <input type="range" id="ramMin" min="512" max="8192" step="512" />
+          </div>
+        </div>
+        <div class="card">
+          <h3>חלון המשחק</h3>
+          <div class="row inline">
+            <label>רוחב <input type="number" id="width" min="640" /></label>
+            <label>גובה <input type="number" id="height" min="480" /></label>
+            <label class="check"><input type="checkbox" id="fullscreen" /> מסך מלא</label>
+          </div>
+        </div>
+        <div class="card">
+          <h3>ביצועים</h3>
+          <label class="check"><input type="checkbox" id="pvpFlags" /> דגלי JVM מותאמים ל-PvP (G1GC, פחות קפיצות FPS)</label>
+          <label class="check"><input type="checkbox" id="closeOnLaunch" /> הסתר את הלאנצר כשהמשחק עולה</label>
+          <div class="row">
+            <label>ארגומנטים נוספים ל-JVM</label>
+            <input type="text" id="extraJvmArgs" dir="ltr" placeholder="-Dexample=true" />
+          </div>
+        </div>
+        <div class="card">
+          <h3>Java</h3>
+          <div class="row">
+            <label>נתיב Java מותאם (ריק = הורדה אוטומטית)</label>
+            <input type="text" id="javaPath" dir="ltr" placeholder="C:\Program Files\Java\bin\javaw.exe" />
+          </div>
+          <button id="openFolder" class="secondary">📁 פתח את תיקיית המשחק</button>
+        </div>
+        <div id="savedMsg" class="saved">✓ נשמר</div>
+      </section>
+
+      <!-- CONSOLE -->
+      <section class="page" id="page-console">
+        <div class="console-head">
+          <h2>קונסול</h2>
+          <button id="clearLog" class="secondary">נקה</button>
+        </div>
+        <pre id="log" dir="ltr"></pre>
+      </section>
+    </main>
+  </div>
+
+  <div id="toast" class="toast"></div>
+  <script src="renderer.js"></script>
+</body>
+</html>
