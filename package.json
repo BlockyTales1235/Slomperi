@@ -1,6 +1,6 @@
 {
   "name": "orla-client",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Orla Client - Minecraft PvP Launcher",
   "main": "src/main.js",
   "scripts": {

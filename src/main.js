@@ -1,15 +1,22 @@
-const { app, BrowserWindow, ipcMain, shell, safeStorage } = require('electron');
+const { app, BrowserWindow, ipcMain, shell, safeStorage, dialog } = require('electron');
 const fs = require('fs');
 const path = require('path');
 const { Auth } = require('msmc');
 const { Client } = require('minecraft-launcher-core');
 const { ensureJava } = require('./java');
 const { listReleases, requiredJava, installFabric } = require('./versions');
+const mods = require('./mods');
 
 const GAME_DIR = path.join(app.getPath('appData'), '.orlaclient');
 const RUNTIME_DIR = path.join(GAME_DIR, 'runtime');
 const SETTINGS_FILE = path.join(app.getPath('userData'), 'settings.json');
 const ACCOUNT_FILE = path.join(app.getPath('userData'), 'account.dat');
+
+// Each Minecraft version gets its own folder (mods, saves, options) so mods never clash.
+const instanceDir = (version) => path.join(GAME_DIR, 'instances', version);
+const modsDir = (version) => path.join(instanceDir(version), 'mods');
+// Official Fabric supports Minecraft 1.14 and newer.
+const fabricSupported = (version) => { const [, minor = 0] = version.split('.').map(Number); return minor >= 14; };
 
 // JVM flags tuned for smooth, low-stutter PvP (G1GC with short pauses).
 const PVP_JVM_ARGS = [
@@ -97,6 +104,29 @@ ipcMain.handle('settings:set', (_e, s) => { const merged = { ...loadSettings(), 
 ipcMain.handle('versions', () => listReleases());
 ipcMain.handle('open-folder', () => { fs.mkdirSync(GAME_DIR, { recursive: true }); shell.openPath(GAME_DIR); });
 
+// ---------- mods ----------
+const currentVersion = () => loadSettings().version;
+ipcMain.handle('mods:info', () => ({ version: currentVersion(), supported: fabricSupported(currentVersion()), fabric: loadSettings().fabric }));
+ipcMain.handle('mods:list', () => mods.list(modsDir(currentVersion())));
+ipcMain.handle('mods:recommended', () => mods.recommended(currentVersion()));
+ipcMain.handle('mods:search', (_e, q) => mods.search(String(q || ''), currentVersion()));
+ipcMain.handle('mods:install', async (_e, projectId) => {
+  const version = currentVersion();
+  if (!fabricSupported(version)) throw new Error('מודים של Fabric עובדים רק מגרסה 1.14 ומעלה');
+  const installed = await mods.install(modsDir(version), String(projectId), version, (stage) => send('progress', { stage, percent: 50 }));
+  saveSettings({ ...loadSettings(), fabric: true }); // mods need Fabric to load
+  send('progress', { stage: 'מוכן לשחק', percent: 0 });
+  return installed;
+});
+ipcMain.handle('mods:toggle', (_e, file) => mods.toggle(modsDir(currentVersion()), String(file)));
+ipcMain.handle('mods:remove', (_e, file) => mods.remove(modsDir(currentVersion()), String(file)));
+ipcMain.handle('mods:add-files', async () => {
+  const r = await dialog.showOpenDialog(win, { title: 'הוסף מודים', properties: ['openFile', 'multiSelections'], filters: [{ name: 'Fabric mods', extensions: ['jar'] }] });
+  if (!r.canceled) mods.addFiles(modsDir(currentVersion()), r.filePaths);
+  return !r.canceled;
+});
+ipcMain.handle('mods:open-folder', () => { const d = modsDir(currentVersion()); fs.mkdirSync(d, { recursive: true }); shell.openPath(d); });
+
 // Restore a saved Microsoft login on startup.
 ipcMain.handle('account:restore', async () => {
   const refresh = readRefreshToken();
@@ -142,6 +172,7 @@ ipcMain.handle('launch', async () => {
   log(`[Orla] Java: ${javaPath}`);
 
   const version = { number: s.version, type: 'release' };
+  if (s.fabric && !fabricSupported(s.version)) throw new Error('Fabric עובד רק מגרסה 1.14 ומעלה - כבה את Fabric או בחר גרסה חדשה יותר');
   if (s.fabric) {
     progress('מתקין Fabric...', 0);
     version.custom = await installFabric(GAME_DIR, s.version);
@@ -163,6 +194,7 @@ ipcMain.handle('launch', async () => {
   });
 
   progress('מכין את המשחק...', 0);
+  fs.mkdirSync(instanceDir(s.version), { recursive: true });
   const child = await launcher.launch({
     root: GAME_DIR,
     authorization: mcToken.mclc(),
@@ -171,7 +203,7 @@ ipcMain.handle('launch', async () => {
     memory: { max: `${s.ramMax}M`, min: `${s.ramMin}M` },
     window: { width: s.width, height: s.height, fullscreen: s.fullscreen },
     customArgs: jvmArgs,
-    overrides: { detached: false },
+    overrides: { detached: false, gameDirectory: instanceDir(s.version) },
   });
   if (!child) throw new Error('המשחק לא הצליח לעלות - בדוק את הקונסול');
 

@@ -2,7 +2,7 @@
 <html lang="he" dir="rtl">
 <head>
   <meta charset="UTF-8" />
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' https://mc-heads.net data:; style-src 'self' 'unsafe-inline'; script-src 'self'" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' https://mc-heads.net https://cdn.modrinth.com data:; style-src 'self' 'unsafe-inline'; script-src 'self'" />
   <title>Orla Client</title>
   <link rel="stylesheet" href="style.css" />
 </head>
@@ -27,6 +27,7 @@
       </div>
       <nav>
         <button class="nav active" data-page="home">🏠 בית</button>
+        <button class="nav" data-page="mods">🧩 מודים</button>
         <button class="nav" data-page="settings">⚙️ הגדרות</button>
         <button class="nav" data-page="console">🖥️ קונסול</button>
       </nav>
@@ -69,6 +70,30 @@
             <div class="progress"><div id="progressBar" class="progress-fill"></div></div>
           </div>
           <button id="playBtn" class="play">שחק</button>
+        </div>
+      </section>
+
+      <!-- MODS -->
+      <section class="page" id="page-mods">
+        <div class="mods-head">
+          <h2>מודים <span id="modsVersion" class="pill"></span></h2>
+          <div class="mods-actions">
+            <button id="addModFile" class="secondary">➕ הוסף קובץ מוד</button>
+            <button id="openMods" class="secondary">📁 תיקיית מודים</button>
+          </div>
+        </div>
+        <div id="modsUnsupported" class="notice" hidden>
+          מודים של Fabric עובדים רק מגרסה <b>1.14 ומעלה</b>. בחר גרסה חדשה יותר בעמוד הבית (למשל 1.20.1 או 1.21) כדי להוסיף מודים.
+        </div>
+        <div id="modsBody">
+          <h3>המודים שלי</h3>
+          <div id="myMods" class="my-mods"></div>
+          <div class="browse-head">
+            <h3 id="browseTitle">⚔️ מומלצים ל-PvP</h3>
+            <input type="text" id="modSearch" placeholder="חפש מוד (למשל: minimap, zoom, keystrokes)..." />
+          </div>
+          <p class="hint">חלק מהשרתים אוסרים מודים כמו מפה עם רדאר. כדאי לבדוק את החוקים של השרת לפני שמשחקים.</p>
+          <div id="modResults" class="mod-grid"></div>
         </div>
       </section>
 
